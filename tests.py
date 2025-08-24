@@ -1,11 +1,9 @@
-from functions.get_file_content import get_file_content
+from functions.write_file import write_file
 
-file1 = get_file_content("calculator", "main.py")
-file2 = get_file_content("calculator", "pkg/calculator.py")
-file3 = get_file_content("calculator", "/bin/cat")
-file4 = get_file_content("calculator", "pkg/does_not_exist.py")
+write_file("calculator", "lorem.txt", "wait, this isn't lorem ipsum")
+write_file("calculator", "pkg/morelorem.txt", "lorem ipsum dolor sit amet")
+write_file("calculator", "/tmp/temp.txt", "this should not be allowed")
 
-print(file1)
-print(file2)
-print(file3)
-print(file4)
+print(write_file("calculator", "lorem.txt", "wait, this isn't lorem ipsum"),
+    write_file("calculator", "pkg/morelorem.txt", "lorem ipsum dolor sit amet"),
+    write_file("calculator", "/tmp/temp.txt", "this should not be allowed"))
