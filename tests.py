@@ -1,6 +1,11 @@
-from functions.get_files_info import get_files_info
+from functions.get_file_content import get_file_content
 
-print(get_files_info("calculator", "."))
-print(get_files_info("calculator", "pkg"))
-print(get_files_info("calculator", "/bin"))
-print(get_files_info("calculator", "../"))
+file1 = get_file_content("calculator", "main.py")
+file2 = get_file_content("calculator", "pkg/calculator.py")
+file3 = get_file_content("calculator", "/bin/cat")
+file4 = get_file_content("calculator", "pkg/does_not_exist.py")
+
+print(file1)
+print(file2)
+print(file3)
+print(file4)
