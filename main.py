@@ -3,10 +3,27 @@ import sys
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from functions.get_files_info import schema_get_files_info
 
 load_dotenv()
 api_key = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
+model_name="gemini-2.0-flash-001"
+system_prompt = """
+You are a helpful AI coding agent.
+
+When a user asks a question or makes a request, make a function call plan. You can perform the following operations:
+
+- List files and directories
+
+All paths you provide should be relative to the working directory. You do not need to specify the working directory in your function calls as it is automatically injected for security reasons.
+"""
+
+available_functions = types.Tool(
+    function_declarations=[
+        schema_get_files_info,
+    ]
+)
 
 if len(sys.argv) < 2:
     print("No prompt provided")
@@ -18,10 +35,23 @@ messages = [
 ]
 
 response = client.models.generate_content(
-    model="gemini-2.0-flash-001", contents=messages
+    model=model_name,
+    contents=messages,
+    config=types.GenerateContentConfig(tools=[available_functions], system_instruction=system_prompt),
 )
 
-if "--verbose" in sys.argv:
-    print(f"User prompt: {user_prompt}\nPrompt tokens: {response.usage_metadata.prompt_token_count}\nResponse tokens: {response.usage_metadata.candidates_token_count}\n") # type: ignore
 
-print(f"Response: {response.text}")
+cand = response.candidates[0] if response.candidates else None
+content = cand.content if cand and cand.content else None
+
+if content and content.parts:
+    for part in content.parts:
+        if part.function_call:
+            fn = part.function_call
+            print(f"Calling function: {fn.name}({fn.args})")
+            break
+    else:
+        # no function call, fall back to text
+        print(f"Response: {response.text}")
+else:
+    print(f"Response: {response.text}")
