@@ -1,4 +1,5 @@
 import os
+from google.genai import types
 
 def write_file(working_directory, file_path, content):
     try:
@@ -31,3 +32,21 @@ def write_file(working_directory, file_path, content):
             
     except Exception as exc:
         return f'Error: {exc}'
+    
+schema_write_file = types.FunctionDeclaration(
+    name="write_file",
+    description="Overwrites the contents of a file, in the working directory, with new specified content. If file doesn't exist creates the appropriate directory/file and writes the contents",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The path to the file to write/overwrite, relative to the working directory.",
+            ),
+            "content": types.Schema(
+                type=types.Type.STRING,
+                description="The new content to write to the file.",
+            ),
+        },
+    ),
+)
