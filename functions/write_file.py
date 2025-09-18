@@ -11,11 +11,11 @@ def write_file(working_directory, file_path, content):
 
         # Check if the file_path is an absolute path and if it resides within the working directory
         if os.path.isabs(file_path) and not file_path_absolute.startswith(working_directory_absolute + os.sep):
-            return f'Error: Cannot write to "{file_path}" as it is outside the permitted working directory'
+            return {"path": file_path, "error": f'Error: Cannot write to "{file_path}" as it is outside the permitted working directory'}
         
         # Check if the file path is within the working directory
         if not file_path_absolute.startswith(working_directory_absolute + os.sep):
-            return f'Error: Cannot write to "{file_path}" as it is outside the permitted working directory'
+            return {"path": file_path, "error": f'Cannot write to "{file_path}" outside working directory'}
         
         # Check if the directory exists, if not create it
         directory_path = os.path.dirname(file_path_absolute)
@@ -23,15 +23,15 @@ def write_file(working_directory, file_path, content):
             try:
                 os.makedirs(directory_path)
             except Exception as e:
-                return f'Error creating directory: {e}'
+                return {"path": file_path, "error": f'Error creating directory: {e}'}
 
         # Write content to the file
         with open(file_path_absolute, 'w') as file:
-            file.write(content)
-        return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
+            n = file.write(content)
+        return {"path": file_path, "bytes_written": int(n)}
             
     except Exception as exc:
-        return f'Error: {exc}'
+        return {"path": file_path, "error": f'Error: {exc}'}
     
 schema_write_file = types.FunctionDeclaration(
     name="write_file",

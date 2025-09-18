@@ -4,28 +4,30 @@ from google.genai import types
 def get_files_info(working_directory, directory=None):
     try:
         working_directory_absolute = os.path.abspath(working_directory)
-        joined_directory = os.path.join(working_directory_absolute, directory) # type: ignore
+
+        directory = directory or "."  # default to working dir
+        joined_directory = os.path.join(working_directory_absolute, directory)
         directory_absolute = os.path.abspath(joined_directory)
 
         if not directory_absolute.startswith(working_directory_absolute):
-            return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
+            return {"directory": directory, "error": f'Error: Cannot list "{directory}" as it is outside the permitted working directory'}
 
-        if not os.path.isdir(directory_absolute): # type: ignore
-            return f'Error: "{directory}" is not a directory'
-        
-        directory_contents = os.listdir(directory_absolute)
-        files_string = ''
+        if not os.path.isdir(directory_absolute):
+            return {"directory": directory, "error": f'Error: "{directory}" is not a directory'}
 
-        for file in directory_contents:
-            file_path = os.path.join(directory_absolute, file)
-            file_size = os.path.getsize(file_path)
-            is_dir = os.path.isdir(file_path)
-            files_string += f'- {file}: file_size={file_size} bytes, is_dir={is_dir}\n'
+        entries = []
+        for name in os.listdir(directory_absolute):
+            p = os.path.join(directory_absolute, name)
+            entries.append({
+                "name": name,
+                "is_dir": os.path.isdir(p),
+                "size": os.path.getsize(p) if os.path.isfile(p) else 0,
+            })
 
-        return files_string.strip("\n")
-    
+        return {"directory": directory, "entries": entries}
+
     except Exception as exc:
-        return f'Error: {exc}'
+        return {"directory": directory or ".", "error": f"Error: {exc}"}
     
 schema_get_files_info = types.FunctionDeclaration(
     name="get_files_info",
